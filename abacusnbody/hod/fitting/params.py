@@ -186,22 +186,10 @@ class Params:
                         "sigma": SingleParam(name="sigma", idx=2, lb=0, ub=5, mean=0.5, std=0.2),
                         "alpha": SingleParam(name="alpha", idx=3, lb=0, ub=5, mean=1.0, std=0.3),
                         "kappa": SingleParam(name="kappa", idx=4, lb=0, ub=5, mean=0.5, std=0.2),
-                        "p_max": SingleParam(name="p_max", idx=5, lb=0, ub=5, mean=0.5, std=0.2)
+                        "p_max": SingleParam(name="p_max", idx=5, lb=0, ub=1, mean=0.5, std=0.2)
                     }
             for val in self.tracer_dict[tracer].values():
                 self.prior_bounds.append([val.lb, val.ub])
-        
-        # self.hod_dict = {}
-        # for tracer in tracer_list:
-        #     self.hod_dict[tracer] = {}
-        #     self.hod_dict[tracer]["cen"] = np.zeros(len(M_h))
-        #     self.hod_dict[tracer]["sat"] = np.zeros(len(M_h))
-
-        # # Conformity
-        # if "ELG" in tracer_list:
-        #     self.hod_dict["ELG_sat_EE"] = np.zeros(len(M_h))
-        #     self.hod_dict["ELG_sat_avg"] = np.zeros(len(M_h))
-        #     self.hod_dict["ELG_sat_ss1"] = np.zeros(len(M_h))
     
     def get_initial_params(self, positions = 1) -> np.ndarray:
         """
@@ -292,54 +280,18 @@ class Params:
     
     def get_conformity_weighted_sat_hod(self, M_h: np.ndarray, hod_params: np.ndarray, tracer: str = "ELG") -> tuple[np.ndarray, np.ndarray]:
         """
-        Gets the satellite HOD for ELGs, taken as an average of that with an LRG+QSO central (no conformity) and that with an ELG central (with fconformity).
+        Gets the satellite HOD for ELGs, taken as an average of that with a non-ELG central (no conformity) and that with an ELG central (with conformity).
         Average is weighted in each mass bin by the proportion of central galaxies
 
         Returns a tuple: the ordinary average, and the value for ELG-ELG one-halo.
         """
         assert tracer=="ELG"
-        #print("Debugging: Finding conformity weighted sat HODs")
         ELG_hod_cen, ELG_hod_sat_noconform = self.get_hods_given_tracer_and_params(M_h, hod_params, tracer="ELG", ELG_ELG=False)
-        #print(f"ELG HOD cen:\n{ELG_hod_cen}")
-        #print(f"ELG HOD sat baseline:\n{ELG_hod_sat_noconform}")
         _, ELG_hod_sat_conform = self.get_hods_given_tracer_and_params(M_h, hod_params, tracer="ELG", ELG_ELG=True)
-        #print(f"ELG HOD sat with conformity (SHOULD BE THE SAME AS BASELINE):\n{ELG_hod_sat_conform}")
+        ELG_hod_sat_avg = ELG_hod_sat_conform * ELG_hod_cen + ELG_hod_sat_noconform * (1 - ELG_hod_cen)
 
-        QSO_params = self.get_params_of_specific_tracer(hod_params, "QSO")
-        LRG_hod_cen_unweighted, _ = self.get_hods_given_tracer_and_params(M_h, hod_params, tracer="LRG")
-        LRG_hod_cen = LRG_hod_cen_unweighted * (1 - self.param_from_name(QSO_params, "QSO", "p_max", default=0)) # incompleteness factor for LRGs
-        QSO_hod_cen, _ = self.get_hods_given_tracer_and_params(M_h, hod_params, tracer="QSO")
-        # print(f"QSO hod cen: {QSO_hod_cen}")
-        # print(f"LRG hod cen, unweighted: {LRG_hod_cen_unweighted}")
-        # print(f"LRG hod cen, with pmax: {LRG_hod_cen}")
-        
-        nonELG_hod_cen = LRG_hod_cen + QSO_hod_cen
-        #print(f"Total non-ELG hod cen: {nonELG_hod_cen}")
-        #print(f"Sum of non-ELG hod cens (SHOULD BE 1.0 at high end):\n{nonELG_hod_cen}")
-        ELG_cen_ratio = np.nan_to_num(ELG_hod_cen / (nonELG_hod_cen + ELG_hod_cen))
-        #print(f"ELG cen ratio (SHOULD BE 1 EXCEPT FOR VERY LOW MASS): {ELG_cen_ratio}")
-        #print(f"ELG cen ratio:\n{ELG_cen_ratio}")
-        ELG_hod_sat_avg = ELG_hod_sat_conform * ELG_cen_ratio + ELG_hod_sat_noconform * (1 - ELG_cen_ratio)
-        #print(f"Cen-weighted conformity ELG sat HOD (should be the same as ELG sat HOD):\n{ELG_hod_sat_avg}")
-
-        # derivation is complicated; average of X(X-1), where X is a linear combination of Poisson distributions
-        # actually the below derivation is wrong I think; check with Max
-        # ELG_hod_sat_ss1_squared = ELG_hod_sat_avg**2 - ELG_hod_sat_avg + ELG_hod_sat_conform * ELG_cen_ratio**2 + ELG_hod_sat_noconform * (1-ELG_cen_ratio)**2
-        ELG_hod_sat_ss1_squared = ELG_hod_sat_conform**2 * ELG_cen_ratio + ELG_hod_sat_noconform**2 * (1 - ELG_cen_ratio)
-        #print(f"ELG-ELG 1-halo satsat HOD (should be the same as ELG sat HOD):\n{np.sqrt(ELG_hod_sat_ss1_squared)}")
+        ELG_hod_sat_ss1_squared = ELG_hod_sat_conform**2 * ELG_hod_cen + ELG_hod_sat_noconform**2 * (1 - ELG_hod_cen)
         return ELG_hod_sat_avg, np.sqrt(ELG_hod_sat_ss1_squared)
-    
-    # def update_hods(self, hod_params):
-    #     for tracer in self.tracer_list:
-    #         hod_cen, hod_sat = self.get_hods_given_tracer_and_params(self.M_h, hod_params, tracer, ELG_ELG=False)
-    #         self.hod_dict[tracer]["cen"] = hod_cen
-    #         self.hod_dict[tracer]["sat"] = hod_sat
-    #     if "ELG" in self.tracer_list:
-    #         _, ELG_hod_sat_conform = self.get_hods_given_tracer_and_params(self.M_h, hod_params, tracer="ELG", ELG_ELG=True)
-    #         self.hod_dict["ELG_sat_EE"] = ELG_hod_sat_conform
-    #         self.hod_dict["ELG_sat_avg"] = self.get_conformity_weighted_sat_hod(self, self.M_h, tracer="ELG")
-    #         self.hod_dict["ELG_sat_ss1"] = TODO
-
     
     def print_hod_values(self, hod_params: np.ndarray):
         i = 0

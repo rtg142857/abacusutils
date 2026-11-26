@@ -52,7 +52,7 @@ def fit_HOD(path_config_filename, save_chains=False):
     param_set = Params(tracer_list=tracer_list)
 
     nwalkers = fitting_params["nwalkers"]
-    num_steps = fitting_params["num_steps"]
+    num_steps = fitting_params["num_steps_optimising"]
 
     start_time = time.time()
 

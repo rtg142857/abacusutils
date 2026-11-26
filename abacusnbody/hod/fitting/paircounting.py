@@ -225,7 +225,6 @@ def npairs_satsat_1halo_wp(x,y,z, weights, Ms,num_sat_parts, boxsize, mass_bin_e
         # sanity check
         assert np.all(weights == weight2)
         # assert np.all(Ms == Ms2) # no longer true in case of LRG-ELG crosscorr, because they may have different AB-weighted masses
-        # TODO: fix the histogramdd
 
     k = 0
     # For any number of satellite particles can take every combination of ith and 

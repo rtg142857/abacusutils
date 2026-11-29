@@ -281,7 +281,6 @@ def get_hmf(mass_bins_big, subsample_dir, sim_label, HOD_params):
         hmf_big["ELG"]["sat"] += np.histogram(mass_AB_sat_E, bins = mass_bins_big, weights=halo_weights)[0]
 
     return hmf_big
-    
 
 def make_other_stuff_dict(boxsize, num_sat_parts, subsample_dir, sim_label, HOD_param_dict):
     """

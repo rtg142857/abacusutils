@@ -11,7 +11,7 @@ sim_params:
     #cleaned_halos: True                                                     # load cleaned halos?
 
 Paths:
-  halo_path: '/cosma8/data/dp004/flamingo/Runs/L1000N3600/DMO_FIDUCIAL/SOAP-HBT/halo_properties_0074.hdf5' # SOAP output file at a certain redshift
+  halo_path: '/cosma8/data/dp004/flamingo/Runs/L1000N3600/DMO_FIDUCIAL/SOAP-HBT/halo_properties_0062.hdf5' # SOAP output file at a certain redshift
   params_path: '/cosma8/data/dp004/flamingo/Runs/L1000N3600/DMO_FIDUCIAL/used_parameters.yml'
   ics_path: '/cosma8/data/dp004/flamingo/InitialConditions/L1000N3600/DMO_FIDUCIAL/gen.conf'
 
@@ -21,7 +21,7 @@ Labels:
 Params:
   N: 3600
   L: 1000
-  redshift: 0.2
+  redshift: 0.8
 
 Misc:
   random_seed: 1
@@ -126,7 +126,7 @@ clustering_params:
 # Specifically for fitting the HOD parameters
 fitting_params:
     nwalkers: 720 #36
-    num_steps: 200 #100000
+    num_steps: 500 #100000
     target_dict_path: "/cosma8/data/dp004/dc-mene1/abacusutils/scripts/hod/fitting_data/"
     sampler_save_path: "/cosma8/data/dp004/dc-mene1/abacusutils/scripts/hod/samplers/"
     paircounts_save_path: "/cosma8/data/dp004/dc-mene1/abacusutils/scripts/hod/output/paircounts/"

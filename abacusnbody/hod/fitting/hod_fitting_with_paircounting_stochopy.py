@@ -41,7 +41,7 @@ def fit_HOD(path_config_filename, save_chains=False):
     rpcent = np.sqrt(rpbins[1:] * rpbins[:-1])
     i0 = np.count_nonzero(rpcent < 0.8)
     i1 = 24 - np.count_nonzero(rpcent > 50)
-    i0, i1 = 10, 22 #12, 20
+    i0, i1 = 10, 20 #12, 20
     #i0, i1 = 3, 18 # these are the lower and upper bounds for which wp values are going to be fit
     target_wp, target_jackknife_inverse = get_target_dicts(target_dict_path, tracers=tracer_list, wp_limit=(i0, i1))
     target_ngal = get_target_number_density(tracers=tracer_list)
@@ -188,7 +188,7 @@ def plot_wp(save_path, hod_params, param_set, paircounts, target_wp, target_jack
             axs[y, x].set_ylabel("$w_pr_p$ (Mpc/$h)^2$")
             axs[y, x].legend()
 
-            if y == 0 and x == 2: # QSO_QSO
-                axs[y, x].set_ylim([-50, 250])
+            # if y == 0 and x == 2: # QSO_QSO
+            #     axs[y, x].set_ylim([-50, 250])
 
     plt.savefig(save_path)

@@ -41,7 +41,7 @@ def fit_HOD(path_config_filename, save_chains=False):
     rpcent = np.sqrt(rpbins[1:] * rpbins[:-1])
     i0 = np.count_nonzero(rpcent < 0.8)
     i1 = 24 - np.count_nonzero(rpcent > 50)
-    i0, i1 = 12, 20
+    i0, i1 = 10, 24 #12, 20
     #i0, i1 = 3, 18 # these are the lower and upper bounds for which wp values are going to be fit
     target_wp, target_jackknife_inverse = get_target_dicts(target_dict_path, tracers=tracer_list, wp_limit=(i0, i1))
     target_ngal = get_target_number_density(tracers=tracer_list)
@@ -120,12 +120,12 @@ def sample_chain(target_wp_dict: dict, target_jackknife_inverse_dict: dict, targ
     #    1.42474565e+01, 1.48874045e+01, 9.64330200e-01, 1.96001803e-01, 5.42685958e-01]
     #         x0 = [12.71631964, 13.80127516,  0.03398003,  1.37542625,  0.47764538,
     #    14.52401744, 15.83453532,  1.03107951,  0.11468305,  0.32196389]
-    #         x0 = [12.72959237, 13.88229675,  0.08054213,  1.60747791,  0.47599498,
-    #     0.97994208, 11.47487057,  0.52361089,  0.58527631, 14.69007607,
-    #    10.08069049,  0.68755412,  0.60683426, 14.57291737, 15.87396005,
-    #     1.04244335,  0.6491427 ,  0.14846743,  0.16160012]
-            x0 = [12.72339064, 13.85313163,  0.0320867,   1.5150574,   0.4982877,  14.81732184,
- 15.99788287,  1.09115408,  0.473602,    0.16144439,  0.22033257] 
+            x0 = [12.72959237, 13.88229675,  0.08054213,  1.60747791,  0.47599498,
+        0.97994208, 11.47487057,  0.52361089,  0.58527631, 14.69007607,
+       10.08069049,  0.68755412,  0.60683426, 14.57291737, 15.87396005,
+        1.04244335,  0.6491427 ,  0.14846743,  0.16160012]
+#             x0 = [12.72339064, 13.85313163,  0.0320867,   1.5150574,   0.4982877,  14.81732184,
+#  15.99788287,  1.09115408,  0.473602,    0.16144439,  0.22033257] 
             
             # alt_x0 = param_set.get_initial_params(positions=1)
         case "cpso":
@@ -137,7 +137,7 @@ def sample_chain(target_wp_dict: dict, target_jackknife_inverse_dict: dict, targ
     print("Running optimisation...", flush=True)
     OptimizeResult = minimize(log_probability, bounds, x0=x0, method=method,
                               args=(paircounts, param_set, target_wp_dict, target_jackknife_inverse_dict, target_ngal_dict, other_stuff_dict_here, clustering_parameters, minimum, wp_limit),
-                              options={"maxiter": num_steps, "popsize": nwalkers, "seed": 0, "return_all": True, "workers": -1})
+                              options={"maxiter": num_steps, "popsize": nwalkers, "sigma": 0.01, "seed": 0, "return_all": True, "workers": -1})
 
     return OptimizeResult
 
@@ -176,7 +176,7 @@ def plot_wp(save_path, hod_params, param_set, paircounts, target_wp, target_jack
         for x in range(3):
             yx_label = str(y)+"_"+str(x)
             rwp_flamingo = rpcent * wp_dict[label_dict[yx_label]]
-            axs[y, x].plot(rpcent, rwp_flamingo, "-b", label="FlamingoHOD")
+            axs[y, x].plot(rpcent[i0:i1], rwp_flamingo[i0:i1], "-b", label="Fit mocks")
 
             rwp_data = rpcent[i0:i1] * target_wp[label_dict[yx_label]]
             rwp_error_mat = np.linalg.inv(target_jackknife_inverse[label_dict[yx_label]])
@@ -184,6 +184,8 @@ def plot_wp(save_path, hod_params, param_set, paircounts, target_wp, target_jack
             axs[y, x].errorbar(rpcent[i0:i1], rwp_data, yerr=rwp_error, color="orange", label=f"Data ("+label_dict[yx_label]+")")
             #axs[y, x].plot(rpcent[:i0], rwp_data[:i0], marker="o", color="black", label="Data (unused)")
             axs[y, x].set_xscale('log')
+            axs[y, x].set_xlabel("$r_p$ (Mpc/$h$)")
+            axs[y, x].set_ylabel("$w_pr_p$ (Mpc/$h)^2$")
             axs[y, x].legend()
 
             if y == 0 and x == 2: # QSO_QSO

@@ -25,6 +25,7 @@ from abacusnbody.hod.fitting.setup_paircounting_fitting import *
 from abacusnbody.hod.fitting.hod_fitting_with_paircounting_stochopy import plot_HODs
 from abacusnbody.hod.fitting.wp_paircounting import get_wp_given_tracer
 import abacusnbody.hod.fitting.paircounting as paircounting
+from abacusnbody.hod.fitting.params import Params
 
 from Corrfunc.theory.DDrppi import DDrppi
 
@@ -75,7 +76,7 @@ def main(path_config_filename):
     clustering_params = config['clustering_params']
     Paths = config["Paths"]
     Labels = config["Labels"]
-    Params = config["Params"]
+    #Params = config["Params"]
     Misc = config["Misc"]
     seed = Misc["random_seed"]
     tracer_list = ["LRG", "ELG", "QSO"]
@@ -139,7 +140,8 @@ def main(path_config_filename):
             paircounts[pair+pair_type] = np.load(filename)
     other_stuff_dict_here = make_other_stuff_dict(boxsize=boxsize, num_sat_parts=3, subsample_dir=subsample_dir, sim_label=sim_label)
 
-    npart = get_npart(HOD_params_list, tracer_list=["LRG", "ELG", "QSO"], other_stuff_dict_here=other_stuff_dict_here)
+    param_set = Params(tracer_list = ["LRG", "ELG", "QSO"])
+    npart = get_npart(HOD_params_list, param_set, other_stuff_dict_here=other_stuff_dict_here)
     print("LRG npart:", npart["LRG"])
     print("ELG npart:", npart["ELG"])
     print("QSO npart:", npart["QSO"])

@@ -63,6 +63,7 @@ def N_sat_ELG(M_h, logM_cut, kappa, logM_1, alpha, A_s=1.0, alpha1=0.0, beta=0.0
     # hod_value = np.ones(np.size(M_h))
     # hod_value[below_cut] = 0
     # hod_value[above_cut] = 0
+    print(logM_cut)
     M_cut = 10 ** logM_cut
     M_1 = 10 ** logM_1
     below_cut = M_h - kappa * M_cut < 0

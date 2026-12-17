@@ -151,7 +151,7 @@ def main(path_config_filename):
     wp_pair_LRGQSO = get_wp_given_tracer(HOD_params_list, "LRG", paircounts, npart, param_set, other_stuff_dict_here, clustering_params, tracer2="QSO", verbose=True)
     wp_pair_ELGQSO = get_wp_given_tracer(HOD_params_list, "ELG", paircounts, npart, param_set, other_stuff_dict_here, clustering_params, tracer2="QSO", verbose=True)
     wp_pair_QSOQSO = get_wp_given_tracer(HOD_params_list, "QSO", paircounts, npart, param_set, other_stuff_dict_here, clustering_params, tracer2="QSO", verbose=True)
-    model = "baseline_"
+    model = "noELG_"
     np.save(temp_stuff + model + "pair_wp_LRG_LRG.npy", wp_pair_LRGLRG)
     np.save(temp_stuff + model + "pair_wp_LRG_ELG.npy", wp_pair_ELGLRG)
     np.save(temp_stuff + model + "pair_wp_ELG_ELG.npy", wp_pair_ELGELG)

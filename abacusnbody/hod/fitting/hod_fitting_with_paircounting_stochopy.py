@@ -127,8 +127,6 @@ def sample_chain(target_wp_dict: dict, target_jackknife_inverse_dict: dict, targ
             x0 = [12.72339064, 13.85313163,  0.0320867,   1.5150574,   0.4982877,  14.81732184,
  15.99788287,  1.09115408,  0.473602,    0.16144439,  0.22033257] 
 
-
-
             # alt_x0 = param_set.get_initial_params(positions=1)
         case "cpso":
             x0 = None#get_priors(type=) # trying without 

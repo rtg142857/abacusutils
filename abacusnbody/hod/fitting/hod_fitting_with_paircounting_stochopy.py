@@ -93,6 +93,17 @@ def fit_HOD(path_config_filename, save_chains=False):
     np.save(save_path+"stoch_xall.npy", OptimizeResult["xall"])
     np.save(save_path+"stoch_funall.npy", OptimizeResult["funall"])
 
+    model = "noELG_"
+    temp_stuff = "/cosma8/data/dp004/dc-mene1/abacusutils/scripts/hod/output/temp_stuff/"
+    npart = get_npart(best_fit, param_set, other_stuff_dict_here)
+    wp_dict_pair = get_wp(best_fit, paircounts, param_set, npart, other_stuff_dict_here, clustering_params)
+    np.save(temp_stuff + model + "pair_wp_LRG_LRG.npy", wp_dict_pair["LRG_LRG"])
+    np.save(temp_stuff + model + "pair_wp_LRG_ELG.npy", wp_dict_pair["LRG_ELG"])
+    np.save(temp_stuff + model + "pair_wp_ELG_ELG.npy", wp_dict_pair["ELG_ELG"])
+    np.save(temp_stuff + model + "pair_wp_LRG_QSO.npy", wp_dict_pair["LRG_QSO"])
+    np.save(temp_stuff + model + "pair_wp_ELG_QSO.npy", wp_dict_pair["ELG_QSO"])
+    np.save(temp_stuff + model + "pair_wp_QSO_QSO.npy", wp_dict_pair["QSO_QSO"])
+
     print("Saving HOD values...", flush=True)
     M_h = np.logspace(10, 16, 90)
     hod_values = get_hod_values_given_parameters_with_incompleteness(M_h, best_fit, param_set=param_set, other_stuff_dict_here=other_stuff_dict_here, conformity=True)
@@ -106,17 +117,6 @@ def fit_HOD(path_config_filename, save_chains=False):
     print("Plotting wps...", flush=True)
     plot_wp(save_path+"wps.png", hod_params=best_fit, param_set=param_set, paircounts=paircounts,
             target_wp=target_wp, target_jackknife_inverse=target_jackknife_inverse, other_stuff_dict_here=other_stuff_dict_here, clustering_params=clustering_params, wp_limit=(i0, i1))
-
-    model = "noELG_"
-    temp_stuff = "/cosma8/data/dp004/dc-mene1/abacusutils/scripts/hod/output/temp_stuff/"
-    npart = get_npart(best_fit, param_set, other_stuff_dict_here)
-    wp_dict_pair = get_wp(best_fit, paircounts, param_set, npart, other_stuff_dict_here, clustering_params)
-    np.save(temp_stuff + model + "pair_wp_LRG_LRG.npy", wp_dict_pair["LRG_LRG"])
-    np.save(temp_stuff + model + "pair_wp_LRG_ELG.npy", wp_dict_pair["LRG_ELG"])
-    np.save(temp_stuff + model + "pair_wp_ELG_ELG.npy", wp_dict_pair["ELG_ELG"])
-    np.save(temp_stuff + model + "pair_wp_LRG_QSO.npy", wp_dict_pair["LRG_QSO"])
-    np.save(temp_stuff + model + "pair_wp_ELG_QSO.npy", wp_dict_pair["ELG_QSO"])
-    np.save(temp_stuff + model + "pair_wp_QSO_QSO.npy", wp_dict_pair["QSO_QSO"])
 
     return best_fit
 

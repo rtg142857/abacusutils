@@ -55,7 +55,7 @@ def main(path_config_filename):
     all_paircounts_exist = True
     for pair in ["cencen", "censat_full", "censat_1halo", "satsat_2halo", "satsat_1halo"]:
         for pair_type in ["", "_ELGauto", "_ELGcross"]:
-            filename = paircount_path + pair + pair_type + ".npy"
+            filename = paircount_path + sim_label + "/" + pair + pair_type + ".npy"
             if not os.path.exists(filename):
                 print(f"Paircount file missing at {filename}")
                 all_paircounts_exist = False

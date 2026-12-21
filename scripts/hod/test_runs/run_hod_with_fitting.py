@@ -57,7 +57,7 @@ def main(path_config_filename):
         for pair_type in ["", "_ELGauto", "_ELGcross"]:
             filename = paircount_path + pair + pair_type + ".npy"
             if not os.path.exists(filename):
-                #print(f"Paircount file missing at ")
+                print(f"Paircount file missing at {filename}")
                 all_paircounts_exist = False
     if not all_paircounts_exist:
         print("Paircounts missing; computing them now", flush=True)

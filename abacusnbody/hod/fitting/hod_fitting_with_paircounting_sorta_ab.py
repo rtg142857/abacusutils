@@ -58,19 +58,19 @@ def fit_HOD(path_config_filename, NFW_draw, save_chains=False):
 
     # print("Fitting...", flush=True)
 
-    OptimizeResult = sample_chain(newBall=newBall,
-                                  path_config_filename=path_config_filename,
-                                  HOD_params_list=HOD_params_list,
-                                  other_stuff_dict_here=other_stuff_dict_here,
-                            target_wp_dict=target_wp,
-                           target_jackknife_inverse_dict=target_jackknife_inverse,
-                           target_ngal_dict=target_ngal,
-                           boxsize=boxsize,
-                           clustering_parameters=clustering_params,
-                           nwalkers=nwalkers,
-                           num_steps=num_steps,
-                           NFW_draw=NFW_draw,
-                           wp_limit=(i0, i1))
+    # OptimizeResult = sample_chain(newBall=newBall,
+    #                               path_config_filename=path_config_filename,
+    #                               HOD_params_list=HOD_params_list,
+    #                               other_stuff_dict_here=other_stuff_dict_here,
+    #                         target_wp_dict=target_wp,
+    #                        target_jackknife_inverse_dict=target_jackknife_inverse,
+    #                        target_ngal_dict=target_ngal,
+    #                        boxsize=boxsize,
+    #                        clustering_parameters=clustering_params,
+    #                        nwalkers=nwalkers,
+    #                        num_steps=num_steps,
+    #                        NFW_draw=NFW_draw,
+    #                        wp_limit=(i0, i1))
 
     # print("Optimization done", flush=True)
     # best_fit = OptimizeResult["x"]
@@ -81,11 +81,17 @@ def fit_HOD(path_config_filename, NFW_draw, save_chains=False):
     # print("Successful:", OptimizeResult["success"], flush=True)
     # print("Output message:", OptimizeResult["message"], flush=True)
 
+    output_wps(newBall, path_config_filename, HOD_params_list, other_stuff_dict_here, target_wp, target_jackknife_inverse,
+               target_ngal, boxsize, clustering_params, NFW_draw, wp_limit=(i0, i1))
+
     return
 
-def output_wps():
-    x0 = [ 0.04286176, -0.09914611]
-    log_probability_wrapper()
+def output_wps(newBall, path_config_filename, HOD_params_list, other_stuff_dict_here, target_wp_dict, target_jackknife_inverse_dict,
+               target_ngal_dict, boxsize, clustering_parameters, NFW_draw, wp_limit):
+    AB_params = [ 0.04286176, -0.09914611]
+    log_probability_wrapper(AB_params, newBall, path_config_filename, HOD_params_list, other_stuff_dict_here,
+                            target_wp_dict, target_jackknife_inverse_dict, target_ngal_dict, boxsize,
+                            clustering_parameters, NFW_draw, wp_limit)
 
 def sample_chain(newBall, path_config_filename, HOD_params_list, other_stuff_dict_here, target_wp_dict: dict, target_jackknife_inverse_dict: dict, target_ngal_dict: dict, boxsize, clustering_parameters: dict, nwalkers: int, num_steps: int, NFW_draw, wp_limit=(0, 24)):
 

@@ -10,7 +10,7 @@ from scipy.optimize import minimize_scalar
 
 from abacusnbody.hod.flamingo_hod import FlamingoHOD
 import abacusnbody.hod.fitting.paircounting as paircounting
-from abacusnbody.hod.fitting.setup_paircounting_fitting import make_other_stuff_dict
+from abacusnbody.hod.fitting.setup_paircounting_fitting import make_other_stuff_dict, get_wp, get_npart
 from abacusnbody.hod.fitting.setup_paircounting_fitting import log_probability as log_probability_HOD
 from abacusnbody.hod.fitting.params import Params
 from stochopy.optimize import minimize
@@ -83,6 +83,10 @@ def fit_HOD(path_config_filename, NFW_draw, save_chains=False):
 
     return
 
+def output_wps():
+    x0 = [ 0.04286176, -0.09914611]
+    log_probability_wrapper()
+
 def sample_chain(newBall, path_config_filename, HOD_params_list, other_stuff_dict_here, target_wp_dict: dict, target_jackknife_inverse_dict: dict, target_ngal_dict: dict, boxsize, clustering_parameters: dict, nwalkers: int, num_steps: int, NFW_draw, wp_limit=(0, 24)):
 
     method = "cmaes"
@@ -95,7 +99,7 @@ def sample_chain(newBall, path_config_filename, HOD_params_list, other_stuff_dic
     # best_1d = minimize_scalar(fun, bracket=(-1, 1, 2), method="Brent")
     #print(f"Best 1D fit: {best_1d} * {best_fit_cmaes} = {best_1d * best_fit_cmaes}")
 
-    ########### 2D VERSION ######################
+    ########## 2D VERSION ######################
     print("Running optimisation...", flush=True)
     OptimizeResult = minimize(log_probability_wrapper, bounds, x0=x0, method=method,
                               args=(newBall, path_config_filename, HOD_params_list, other_stuff_dict_here, target_wp_dict, target_jackknife_inverse_dict, target_ngal_dict, boxsize, clustering_parameters, NFW_draw, wp_limit),
@@ -131,6 +135,18 @@ def log_probability_wrapper(AB_params, newBall: FlamingoHOD, path_config_filenam
         print(f"Best params: {x}", flush=True)
         lp = OptimizeResult["fun"]
         print(f"Log probability: {lp}", flush=True)
+
+        model = "AB_"
+        temp_stuff = "/cosma8/data/dp004/dc-mene1/abacusutils/scripts/hod/output/temp_stuff/"
+        npart = get_npart(x, param_set, other_stuff_dict_here)
+        wp_dict_pair = get_wp(x, paircounts, param_set, npart, other_stuff_dict_here, clustering_parameters)
+        np.save(temp_stuff + model + "pair_wp_LRG_LRG.npy", wp_dict_pair["LRG_LRG"])
+        np.save(temp_stuff + model + "pair_wp_LRG_ELG.npy", wp_dict_pair["LRG_ELG"])
+        np.save(temp_stuff + model + "pair_wp_ELG_ELG.npy", wp_dict_pair["ELG_ELG"])
+        np.save(temp_stuff + model + "pair_wp_ELG_QSO.npy", wp_dict_pair["ELG_QSO"])
+        np.save(temp_stuff + model + "pair_wp_LRG_QSO.npy", wp_dict_pair["LRG_QSO"])
+        np.save(temp_stuff + model + "pair_wp_QSO_QSO.npy", wp_dict_pair["QSO_QSO"])
+
         return lp
     else:
         return np.inf

@@ -142,6 +142,9 @@ def log_probability_wrapper(AB_params, newBall: FlamingoHOD, path_config_filenam
         lp = OptimizeResult["fun"]
         print(f"Log probability: {lp}", flush=True)
 
+        print(f"Original best params: {x0}", flush=True)
+        print(f"Original log prob: {log_probability_HOD(x0, paircounts, param_set, target_wp_dict, target_jackknife_inverse_dict, target_ngal_dict, other_stuff_dict_here, clustering_parameters, minimise, wp_limit)}")
+
         model = "AB_"
         temp_stuff = "/cosma8/data/dp004/dc-mene1/abacusutils/scripts/hod/output/temp_stuff/"
         npart = get_npart(x, param_set, other_stuff_dict_here)

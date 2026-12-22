@@ -94,7 +94,7 @@ def sample_chain(target_wp_dict: dict, target_jackknife_inverse_dict: dict, targ
 
     start_time = time.time()
     print("Initialising sampler...", flush=True)
-    sampler = emcee.EnsembleSampler(nwalkers, ndim, log_probability, args=(paircounts, param_set, target_wp_dict, target_jackknife_inverse_dict, target_ngal_dict, other_stuff_dict_here, clustering_parameters), kwargs={"minimise": False, "wp_limit": wp_limit, "verbose": False}, backend=backend, moves=emcee.moves.StretchMove(live_dangerously=True))
+    sampler = emcee.EnsembleSampler(nwalkers, ndim, log_probability, args=(paircounts, param_set, target_wp_dict, target_jackknife_inverse_dict, target_ngal_dict, other_stuff_dict_here, clustering_parameters), kwargs={"minimise": False, "wp_limit": wp_limit, "verbose": False}, backend=backend)
 
     print("Running chain (serial)...", flush=True)
     sampler.run_mcmc(walker_init_pos, num_steps, skip_initial_state_check=True, progress=True) # It feels like it likes to throw an error for the initial state check with the standard priors
